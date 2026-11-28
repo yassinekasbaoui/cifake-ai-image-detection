@@ -1,0 +1,16 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Datasets & large model weights
+data/
+checkpoints/*.pth
+*.pt
+*.pth
+
+# Environment & secrets
+.env
+kaggle.json
+.venv/
+venv/
