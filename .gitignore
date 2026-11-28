@@ -14,3 +14,7 @@ checkpoints/*.pth
 kaggle.json
 .venv/
 venv/
+
+# Local presentation & speaking script (not for public repo)
+soutenance_script_fr.md
+presentation_soutenance.html

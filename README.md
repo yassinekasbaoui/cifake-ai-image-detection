@@ -1,23 +1,46 @@
-# CIFAKE AI-Generated Image Detection (PyTorch + Google Colab)
+# CIFAKE AI-Generated Image Detection (PyTorch)
 
-## Step-by-Step Launch Guide
+End-to-end PyTorch implementation for detecting real vs. AI-generated images on the **CIFAKE** benchmark (`100,000` train/val + `20,000` untouched test images), including a custom 3-block CNN baseline, two-phase `MobileNetV2` transfer learning, perturbation robustness stress-testing, probability calibration, and custom Grad-CAM explainability.
 
-1. **Upload the Notebook to Google Drive**
-   - Go to [Google Drive](https://drive.google.com).
-   - Create a folder named `DL_CIFAKE_Project` (or upload anywhere in your Drive).
-   - Upload `cifake_detection_pytorch.ipynb` into it.
+---
 
-2. **Open in Google Colab**
-   - Double-click `cifake_detection_pytorch.ipynb` in Google Drive (or right-click $\to$ **Open with** $\to$ **Google Colaboratory**).
+## Key Results (Untouched Test Set — 20,000 Images)
 
-3. **Enable the Free GPU (Very Important!)**
-   - In the Colab top menu, click **Runtime** $\to$ **Change runtime type**.
-   - Under **Hardware accelerator**, select **T4 GPU**, then click **Save**.
+| Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC | Brier Score |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline 3-Block CNN** (`93,825` params) | `93.98%` | `94.83%` | `93.03%` | `93.92%` | `0.9847` | `0.0456` |
+| **MobileNetV2 (Phase 1 — Frozen)** | `88.51%` | `86.98%` | `90.56%` | `88.74%` | `0.9543` | — |
+| **MobileNetV2 (Phase 2 — Fine-Tuned)** | **`96.47%`** | **`95.86%`** | **`97.13%`** | **`96.49%`** | **`0.9945`** | **`0.0270`** |
 
-4. **Run the Notebook**
-   - Run the cells top-to-bottom (`Shift + Enter`).
-   - **Cell 1 (`drive.mount`)**: Google will pop up a permission dialog in your browser. Click **Connect to Google Drive** and allow access.
-   - **Dataset Download**: `kagglehub` will download CIFAKE automatically. If Kaggle requests authentication, go to [kaggle.com/settings](https://www.kaggle.com/settings) $\to$ **Create New Token** to download `kaggle.json`, and upload it when prompted (or save it inside `MyDrive/DL_CIFAKE_Project/kaggle.json`).
+### Robustness Summary (`MobileNetV2` Fine-Tuned)
+- **JPEG Compression:** Resilient — `96.31%` (`Q=90`), `96.06%` (`Q=70`), `93.85%` (`Q=50`, `-2.62%` drop).
+- **Gaussian Blur:** Drops to `85.24%` (`r=0.5`, AUC `0.9858`), `60.48%` (`r=1.0`), `62.48%` (`r=1.5`).
+- **Downscale / Upscale:** Drops to `60.62%` (`2x`) and `62.48%` (`4x`).
 
-5. **Saved Outputs**
-   - All best model checkpoints (`.pth`), CSV evaluation tables, and PNG plots (`baseline_curves.png`, `mobilenet_full_curves.png`, `confusion_matrices.png`, `robustness_curves.png`, `calibration_curve.png`, `error_analysis_gradcam.png`) are saved automatically in `MyDrive/DL_CIFAKE_Project/`.
+---
+
+## Repository Structure
+
+```text
+├── cifake_detection_pytorch.ipynb   # Executed Colab notebook (PyTorch + AMP + Grad-CAM)
+├── build_notebook.py                # Reproducible notebook generator script
+├── results/                         # Saved plots & CSV evaluation tables
+│   ├── baseline_curves.png
+│   ├── mobilenet_full_curves.png
+│   ├── confusion_matrices.png
+│   ├── roc_curves.png
+│   ├── robustness_curves.png
+│   ├── calibration_curve.png
+│   ├── error_analysis_gradcam.png
+│   ├── test_comparison.csv
+│   └── robustness_table.csv
+└── README.md
+```
+
+---
+
+## Running in Google Colab
+
+1. Open `cifake_detection_pytorch.ipynb` in [Google Colab](https://colab.research.google.com).
+2. Enable GPU: **Runtime $\to$ Change runtime type $\to$ T4 GPU**.
+3. Run cells top-to-bottom (`seed=42` for reproducibility). Checkpoints and plots are saved to Google Drive (`MyDrive/DL_CIFAKE_Project/`).
